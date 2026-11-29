@@ -1,0 +1,110 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-11-28T00:00:00.000Z",
+  "__export_source": "ratewise",
+  "resources": [
+    {
+      "_id": "wrk_ratewise_api",
+      "_type": "workspace",
+      "name": "Ratewise API",
+      "description": "Business owner account API"
+    },
+    {
+      "_id": "env_ratewise_api",
+      "_type": "environment",
+      "parentId": "wrk_ratewise_api",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:5001",
+        "token": "",
+        "owner_name": "Alex Rivera",
+        "business_name": "Rivera Coffee",
+        "email": "alex@example.com",
+        "password": "coffee123"
+      }
+    },
+    {
+      "_id": "req_ratewise_health",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Health check",
+      "method": "GET",
+      "url": "http://localhost:5001/api/health",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_ratewise_sample_owner",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Get sample business owner (no token)",
+      "method": "GET",
+      "url": "http://localhost:5001/api/business-owners",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_ratewise_register",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Register business owner",
+      "method": "POST",
+      "url": "http://localhost:5001/api/business-owners/register",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"ownerName\": \"{{ _.owner_name }}\",\n  \"businessName\": \"{{ _.business_name }}\",\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_ratewise_login",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Log in business owner",
+      "method": "POST",
+      "url": "http://localhost:5001/api/business-owners/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_ratewise_profile",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Get current owner",
+      "method": "GET",
+      "url": "http://localhost:5001/api/business-owners/me",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.token }}" }],
+      "body": {}
+    },
+    {
+      "_id": "req_ratewise_update",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Update current owner",
+      "method": "PUT",
+      "url": "http://localhost:5001/api/business-owners/me",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.token }}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"businessName\": \"{{ _.business_name }} Updated\"\n}"
+      }
+    },
+    {
+      "_id": "req_ratewise_delete",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Delete current owner",
+      "method": "DELETE",
+      "url": "http://localhost:5001/api/business-owners/me",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.token }}" }],
+      "body": {}
+    }
+  ]
+}
