@@ -4,7 +4,7 @@
   align-self: start;
   gap: 8px;
   padding: 16px 12px;
-  border: 1px solid var(--line, #e5d6ce);
+  border: 1px solid var(--line, #e9def5);
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 8px 26px rgb(41 41 41 / 5%);
@@ -12,7 +12,7 @@
 
 .business-sidebar-title {
   padding: 5px 10px 10px;
-  color: #8b9298;
+  color: #6f657a;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -33,7 +33,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #525b63;
+  color: #34214b;
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
@@ -41,12 +41,12 @@
 }
 
 .business-sidebar-link:hover {
-  background: #faf7f5;
+  background: #f3f1eb;
 }
 
 .business-sidebar-link.active {
-  background: #f4ebe6;
-  color: #684c3f;
+  background: #e9def5;
+  color: #540fa8;
 }
 
 .business-sidebar-icon {
@@ -55,7 +55,7 @@
   height: 30px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #eee7e3;
+  border: 1px solid #e9def5;
   border-radius: 7px;
   background: #fff;
   font-size: 15px;
@@ -64,7 +64,7 @@
 .business-sidebar-divider {
   height: 1px;
   margin: 10px 5px;
-  background: #eee7e3;
+  background: #e9def5;
 }
 
 .business-sidebar-account {
@@ -81,8 +81,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #f1e6df;
-  color: #805e4d;
+  background: #f3f1eb;
+  color: #540fa8;
   font-weight: 800;
 }
 
@@ -94,7 +94,7 @@
 }
 
 .business-sidebar-account small {
-  color: #9a715d;
+  color: #9d3dd6;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.8px;
@@ -125,4 +125,43 @@
   .business-sidebar-link {
     flex: 1;
   }
+}
+
+.business-sidebar {
+  border-color: #302a27;
+  background: #101010;
+  box-shadow: 0 16px 45px #0005;
+}
+
+.business-sidebar-title,
+.business-sidebar-account small {
+  color: #aaa19a;
+}
+
+.business-sidebar-link {
+  color: #c0b8b1;
+}
+
+.business-sidebar-link:hover {
+  background: #1d1917;
+}
+
+.business-sidebar-link.active {
+  background: #241d1a;
+  color: #f0aa82;
+}
+
+.business-sidebar-icon,
+.business-sidebar-initials {
+  border-color: #39322e;
+  background: #241d1a;
+  color: #e99b73;
+}
+
+.business-sidebar-divider {
+  background: #302a27;
+}
+
+.business-sidebar-account strong {
+  color: #f3eee8;
 }

@@ -157,3 +157,69 @@
     font-size: 10px;
   }
 }
+
+/* Refined editorial footer */
+.footer {
+  background: #25143b;
+  border-top: 0;
+  color: #f3f1eb;
+}
+
+.footer-brand .brand {
+  color: #fff;
+}
+
+.footer-brand p,
+.footer-column a,
+.footer-column button,
+.footer-bottom {
+  color: #c7b9dc;
+}
+
+.footer-column strong {
+  color: #fff;
+}
+
+.footer-column a:hover,
+.footer-column button:hover {
+  color: #ffd300;
+}
+
+.footer-bottom {
+  border-color: #ffffff26;
+}
+
+.footer {
+  background:
+    radial-gradient(ellipse at 50% 100%, #4a342b 0, transparent 28%),
+    radial-gradient(ellipse at 0 100%, #1b3045 0, transparent 24%),
+    #070707;
+  color: #f3eee8;
+}
+
+.footer-brand .brand-icon {
+  border: 1px solid #e6a17b;
+  border-radius: 50%;
+  background: #211714;
+  color: #f1aa82;
+}
+
+.footer-brand p,
+.footer-column a,
+.footer-column button,
+.footer-bottom {
+  color: #aaa19a;
+}
+
+.footer-column strong {
+  color: #f3eee8;
+}
+
+.footer-column a:hover,
+.footer-column button:hover {
+  color: #e99b73;
+}
+
+.footer-bottom {
+  border-color: #ffffff24;
+}

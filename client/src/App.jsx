@@ -692,7 +692,7 @@ export default function App() {
             <div>
               <div className="eyebrow">
                 <span className="eyebrow-line" />
-                ABOUT REVIEWHUB
+                ABOUT RATEWISE
               </div>
 
               <h2>
@@ -956,7 +956,7 @@ export default function App() {
             <div className="section-heading centered">
               <div className="eyebrow">
                 <span className="eyebrow-line" />
-                HOW REVIEWHUB WORKS
+                HOW RATEWISE WORKS
               </div>
               <h2>Sharing feedback is simple.</h2>
               <p>

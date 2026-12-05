@@ -3,8 +3,8 @@
 .rh-navbar {
   width: 100%;
   height: 78px;
-  background: #F8F2EF;
-  border-bottom: 1px solid #E5D6CE;
+  background: #F3F1EB;
+  border-bottom: 1px solid #E9DEF5;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -34,7 +34,7 @@
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -1px;
-  color: #292929;
+  color: #25143B;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -47,14 +47,14 @@
   display: grid;
   place-items: center;
 
-  background: #DEC3B3;
-  color: #292929;
+  background: #9D3DD6;
+  color: #25143B;
   font-size: 21px;
   font-weight: 800;
 }
 
 .rh-brand-blue {
-  color: #B58F7B;
+  color: #540FA8;
 }
 
 /* NAVIGATION LINKS */
@@ -66,7 +66,7 @@
 }
 
 .rh-nav-links a {
-  color: #78818A;
+  color: #6F657A;
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -74,7 +74,7 @@
 }
 
 .rh-nav-links a:hover {
-  color: #B58F7B;
+  color: #540FA8;
 }
 
 /* NAVIGATION ACTIONS */
@@ -98,7 +98,7 @@
 }
 
 .rh-login-btn:hover {
-  color: #B58F7B;
+  color: #540FA8;
 }
 
 .rh-join-btn {
@@ -112,8 +112,8 @@
   border: none;
   cursor: pointer;
 
-  background: #DEC3B3;
-  color: #292929;
+  background: #9D3DD6;
+  color: #25143B;
 
   font-size: 12px;
   font-weight: 700;
@@ -123,7 +123,7 @@
 }
 
 .rh-join-btn:hover {
-  background: #CDAE9B;
+  background: #B39BF1;
   transform: translateY(-2px);
 }
 
@@ -137,7 +137,7 @@
   display: none;
   border: none;
   background: transparent;
-  color: #292929;
+  color: #25143B;
   font-size: 24px;
   cursor: pointer;
   padding: 5px;
@@ -223,11 +223,11 @@
     right: 14px;
 
     padding: 20px;
-    background: #F8F2EF;
+    background: #F3F1EB;
 
-    border: 1px solid #E5D6CE;
+    border: 1px solid #E9DEF5;
     border-radius: 8px;
-    box-shadow: 0 15px 35px #2929291a;
+    box-shadow: 0 15px 35px #25143B1a;
 
     flex-direction: column;
     align-items: flex-start;
@@ -258,7 +258,7 @@
   top: 0;
   left: 0;
   z-index: 150;
-  background: #F8F2EF;
+  background: #F3F1EB;
 }
 
 .rh-nav-container {
@@ -271,6 +271,143 @@
 
 .rh-nav-links a {
   white-space: nowrap;
+}
+
+/* Calm, editorial navigation to match the refreshed landing page. */
+.rh-navbar {
+  height: 82px;
+  background: rgb(243 241 235 / 92%);
+  border-bottom: 1px solid #e3d9ee;
+  backdrop-filter: blur(16px);
+}
+
+.rh-nav-container {
+  max-width: 1600px;
+}
+
+.rh-brand {
+  font-size: 23px;
+}
+
+.rh-brand-icon {
+  border-radius: 50%;
+  background: #540fa8;
+  color: #fff;
+}
+
+.rh-nav-links {
+  gap: clamp(18px, 2.5vw, 38px);
+}
+
+.rh-nav-links a {
+  color: #51465f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rh-nav-actions {
+  gap: 22px;
+}
+
+.rh-login-btn {
+  color: #34214b;
+}
+
+.rh-join-btn {
+  padding: 13px 19px;
+  border-radius: 8px;
+  background: #540fa8;
+  color: #fff;
+}
+
+.rh-join-btn:hover {
+  background: #9d3dd6;
+}
+
+@media (max-width: 768px) {
+  .rh-navbar {
+    height: 68px;
+  }
+
+  .rh-brand {
+    font-size: 20px;
+  }
+
+  .rh-nav-links {
+    gap: 18px;
+  }
+
+  .rh-nav-actions {
+    gap: 9px;
+  }
+}
+
+.rh-navbar {
+  width: min(calc(100% - 28px), 1500px);
+  height: 64px;
+  margin: 14px auto 0;
+  border: 1px solid #34302e;
+  border-radius: 999px;
+  background: rgb(12 12 13 / 82%);
+  box-shadow: 0 12px 40px #0007;
+}
+
+.rh-nav-container {
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+
+.rh-brand {
+  color: #f2ece6;
+}
+
+.rh-brand-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e4a47f;
+  border-radius: 50%;
+  background: #201714;
+  color: #e9a27d;
+}
+
+.rh-brand-blue,
+.rh-nav-links a:hover,
+.rh-login-btn:hover {
+  color: #e9a27d;
+}
+
+.rh-nav-links a,
+.rh-login-btn {
+  color: #c5bcb4;
+}
+
+.rh-join-btn {
+  border: 1px solid #efa47c;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #d77b4f, #efa77b);
+  color: #fffaf6;
+}
+
+.rh-join-btn:hover {
+  background: linear-gradient(120deg, #efa77b, #d77b4f);
+}
+
+@media (max-width: 768px) {
+  .rh-navbar {
+    width: calc(100% - 20px);
+    height: 60px;
+    margin-top: 10px;
+  }
+
+  .rh-nav-links {
+    top: 68px;
+    border-color: #34302e;
+    border-radius: 18px;
+    background: #101010;
+  }
+
+  .rh-mobile-toggle {
+    color: #f2ece6;
+  }
 }
 
 @media (max-width: 768px) {
@@ -290,10 +427,10 @@
     left: 12px;
     right: 12px;
     padding: 20px;
-    background: #F8F2EF;
-    border: 1px solid #E5D6CE;
+    background: #F3F1EB;
+    border: 1px solid #E9DEF5;
     border-radius: 10px;
-    box-shadow: 0 12px 30px #2929291a;
+    box-shadow: 0 12px 30px #25143B1a;
     flex-direction: column;
     align-items: stretch;
     gap: 18px;

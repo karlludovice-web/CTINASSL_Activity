@@ -15,7 +15,7 @@
 
 .login-page .modal-intro {
   margin-bottom: 20px;
-  color: #78818a;
+  color: #6f657a;
   font-size: 11px;
   line-height: 1.7;
 }
@@ -51,3 +51,8 @@
   font: inherit;
   font-size: 14px;
 }
+
+.login-page .modal-kicker { color: #e99b73; }
+.login-page h2 { color: #f3eee8; }
+.login-page .modal-intro { color: #aaa19a; }
+.login-switch { color: #e99b73; }
