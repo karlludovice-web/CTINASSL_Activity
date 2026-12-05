@@ -1,0 +1,53 @@
+.login-page .modal-kicker {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.login-page h2 {
+  margin: 10px 0 7px;
+  color: var(--navy);
+  font-family: Manrope, sans-serif;
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+
+.login-page .modal-intro {
+  margin-bottom: 20px;
+  color: #78818a;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-form .field-label:first-child {
+  margin-top: 0;
+}
+
+.login-error {
+  margin: 12px 0;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.login-form .submit-review:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login-switch {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #3974c6;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}

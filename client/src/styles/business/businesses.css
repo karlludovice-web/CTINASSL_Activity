@@ -1,0 +1,230 @@
+.businesses-page {
+  min-width: 0;
+}
+
+.businesses-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.businesses-page-kicker {
+  color: var(--blue, #b58f7b);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.businesses-page-heading h1 {
+  margin: 9px 0 6px;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(26px, 4vw, 34px);
+  letter-spacing: -1px;
+}
+
+.businesses-page-heading p {
+  margin: 0;
+  color: var(--muted, #78818a);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.businesses-add-button,
+.businesses-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid var(--navy, #292929);
+  border-radius: 7px;
+  background: var(--navy, #292929);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.businesses-add-button span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.businesses-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--line, #e5d6ce);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.businesses-add-form > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.businesses-add-form label {
+  color: var(--navy, #292929);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.businesses-add-form input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e5d6ce);
+  border-radius: 7px;
+  outline: none;
+  font-size: 13px;
+}
+
+.businesses-add-form input:focus {
+  border-color: var(--blue, #b58f7b);
+  box-shadow: 0 0 0 3px rgb(181 143 123 / 15%);
+}
+
+.businesses-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.businesses-form-actions button {
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.businesses-cancel-button {
+  border: 1px solid var(--line, #e5d6ce);
+  background: #fff;
+  color: var(--navy, #292929);
+}
+
+.businesses-save-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.businesses-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #b42318;
+  font-size: 12px;
+}
+
+.businesses-page-error {
+  margin: 0 0 14px;
+}
+
+.businesses-list {
+  display: grid;
+  gap: 12px;
+}
+
+.businesses-list-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--line, #e5d6ce);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(41 41 41 / 4%);
+}
+
+.businesses-list-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: #f1e6df;
+  color: #805e4d;
+  font-family: Manrope, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.businesses-list-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.businesses-list-info small {
+  color: #9a715d;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.businesses-list-info h2 {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  font-family: Manrope, sans-serif;
+  font-size: 15px;
+}
+
+.businesses-list-info p {
+  margin: 0;
+  color: var(--muted, #78818a);
+  font-size: 10px;
+}
+
+.businesses-status {
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #edf6ef;
+  color: #35734a;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.businesses-empty-state {
+  padding: 26px;
+  border: 1px dashed var(--line, #e5d6ce);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted, #78818a);
+  font-size: 12px;
+  text-align: center;
+}
+
+.businesses-empty-state strong {
+  display: block;
+  color: var(--navy, #292929);
+  font-family: Manrope, sans-serif;
+  font-size: 15px;
+}
+
+.businesses-empty-state p {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 700px) {
+  .businesses-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .businesses-add-form {
+    grid-template-columns: 1fr;
+  }
+
+  .businesses-form-actions button {
+    flex: 1;
+  }
+}

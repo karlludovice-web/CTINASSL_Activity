@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import "./nav.css";
 
-function Nav({ owner, onAccountOpen, onLogout }) {
+function Nav({ owner, customer, onAccountOpen, onLogout, onReviewsOpen, onNavigateHome }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const account = owner || customer;
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -13,7 +14,10 @@ function Nav({ owner, onAccountOpen, onLogout }) {
       <div className="rh-nav-container">
 
         {/* LOGO */}
-        <a href="/" className="rh-brand" onClick={closeMenu}>
+        <a href={customer ? "#home" : "/"} className="rh-brand" onClick={(event) => {
+          closeMenu();
+          if (customer && onNavigateHome) { event.preventDefault(); onNavigateHome(); }
+        }}>
           <span className="rh-brand-icon">R</span>
           <span>
             Rate<span className="rh-brand-blue">wise</span>
@@ -22,19 +26,25 @@ function Nav({ owner, onAccountOpen, onLogout }) {
 
         {/* NAVIGATION LINKS */}
         <nav className={`rh-nav-links ${menuOpen ? "open" : ""}`}>
-          <a href="/" onClick={closeMenu}>Home</a>
+          <a href={customer ? "#home" : "/"} onClick={(event) => {
+            closeMenu();
+            if (customer && onNavigateHome) { event.preventDefault(); onNavigateHome(); }
+          }}>Home</a>
           <a href="/#about" onClick={closeMenu}>About</a>
           <a href="/#businesses" onClick={closeMenu}>Businesses</a>
           <a href="/#how-it-works" onClick={closeMenu}>How It Works</a>
-          <a href="/#reviews" onClick={closeMenu}>Reviews</a>
+          <a href={customer ? "#customer-reviews" : "/#reviews"} onClick={(event) => {
+            closeMenu();
+            if (customer && onReviewsOpen) { event.preventDefault(); onReviewsOpen(); }
+          }}>Reviews</a>
         </nav>
 
         {/* NAVIGATION ACTIONS */}
-        <div className={`rh-nav-actions ${owner ? "has-owner" : ""}`}>
-          {owner ? (
+        <div className={`rh-nav-actions ${account ? "has-owner" : ""}`}>
+          {account ? (
             <>
-              <button className="rh-login-btn" onClick={onAccountOpen}>
-                {owner.businessName}
+              <button className="rh-login-btn" onClick={() => onAccountOpen()}>
+                {owner ? owner.businessName : customer.name}
               </button>
               <button className="rh-join-btn" onClick={onLogout}>Log out</button>
             </>
@@ -43,8 +53,8 @@ function Nav({ owner, onAccountOpen, onLogout }) {
               <button className="rh-login-btn" onClick={() => onAccountOpen("login")}>
                 Log in
               </button>
-              <button className="rh-join-btn" onClick={() => onAccountOpen("register")}>
-                Business account <span>→</span>
+              <button className="rh-join-btn" onClick={() => onAccountOpen("signup-choice")}>
+                Sign up <span>→</span>
               </button>
             </>
           )}

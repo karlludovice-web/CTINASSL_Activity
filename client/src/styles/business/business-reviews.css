@@ -1,0 +1,181 @@
+.business-reviews-page {
+  width: 100%;
+}
+
+.business-reviews-heading {
+  margin-bottom: 22px;
+}
+
+.business-reviews-kicker {
+  color: #b58f7b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.business-reviews-heading h1 {
+  margin: 9px 0 6px;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(26px, 4vw, 34px);
+  letter-spacing: -1px;
+}
+
+.business-reviews-heading p {
+  margin: 0;
+  color: #78818a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.business-reviews-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-bottom: 15px;
+  padding: 16px 18px;
+  border: 1px solid #e5d6ce;
+  border-radius: 10px;
+  background: #fff;
+  color: #78818a;
+  font-size: 12px;
+}
+
+.business-reviews-summary strong {
+  color: #292929;
+  font-family: Manrope, sans-serif;
+  font-size: 24px;
+}
+
+.business-reviews-list {
+  display: grid;
+  gap: 13px;
+}
+
+.business-review-card,
+.business-reviews-empty {
+  padding: 20px;
+  border: 1px solid #e5d6ce;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(41 41 41 / 4%);
+}
+
+.business-review-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.business-review-business-label {
+  color: #9a715d;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.business-review-top h2 {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+}
+
+.business-review-top time {
+  flex: 0 0 auto;
+  color: #78818a;
+  font-size: 10px;
+}
+
+.business-review-rating-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+  color: #78818a;
+  font-size: 11px;
+}
+
+.business-review-rating-line strong {
+  color: #514943;
+}
+
+.business-reviews-stars {
+  color: #d39b50;
+  letter-spacing: 1px;
+}
+
+.business-reviews-stars span {
+  color: #e9e1db;
+}
+
+.business-review-separator {
+  color: #c7b9af;
+}
+
+.business-review-text {
+  margin: 14px 0 18px;
+  color: #514943;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.business-review-author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #78818a;
+  font-size: 11px;
+}
+
+.business-review-author strong {
+  color: #292929;
+}
+
+.business-review-avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1e6df;
+  color: #805e4d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.business-reviews-empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.business-reviews-empty > span {
+  color: #bd9b87;
+  font-size: 34px;
+}
+
+.business-reviews-empty h2 {
+  margin: 8px 0 5px;
+  font-family: Manrope, sans-serif;
+  font-size: 17px;
+}
+
+.business-reviews-empty p {
+  margin: 0;
+  color: #78818a;
+  font-size: 12px;
+}
+
+@media (max-width: 560px) {
+  .business-review-card {
+    padding: 16px;
+  }
+
+  .business-review-top {
+    flex-direction: column;
+    gap: 7px;
+  }
+}

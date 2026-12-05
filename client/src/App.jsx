@@ -2,75 +2,11 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import Nav from "./Components/nav.jsx";
 import Footer from "./Components/footer.jsx";
-
-const businesses = [
-  {
-    name: "Common Ground Coffee",
-    category: "Cafe",
-    location: "Quezon City",
-    rating: "4.8",
-    reviews: 128,
-    initials: "CG",
-    color: "coffee",
-  },
-  {
-    name: "Northside Dental Clinic",
-    category: "Healthcare",
-    location: "Manila",
-    rating: "4.6",
-    reviews: 94,
-    initials: "ND",
-    color: "dental",
-  },
-  {
-    name: "Thread & Form",
-    category: "Retail",
-    location: "Makati",
-    rating: "4.7",
-    reviews: 76,
-    initials: "TF",
-    color: "fashion",
-  },
-  {
-    name: "Daily Dose Kitchen",
-    category: "Restaurant",
-    location: "Pasig",
-    rating: "4.5",
-    reviews: 112,
-    initials: "DD",
-    color: "food",
-  },
-];
-
-const initialReviews = [
-  {
-    name: "Maria Santos",
-    business: "Common Ground Coffee",
-    type: "Physical Store",
-    rating: 5,
-    text: "The staff were friendly and the place was clean. I enjoyed the coffee and the overall experience.",
-    date: "Recently",
-    initials: "MS",
-  },
-  {
-    name: "John Reyes",
-    business: "Thread & Form",
-    type: "Website",
-    rating: 4,
-    text: "The website was easy to navigate, and checking out products was simple. I would shop here again.",
-    date: "Recently",
-    initials: "JR",
-  },
-  {
-    name: "Angela Cruz",
-    business: "Daily Dose Kitchen",
-    type: "Physical Store",
-    rating: 5,
-    text: "Good food and helpful staff. The service was quick, and I had a pleasant dining experience.",
-    date: "Recently",
-    initials: "AC",
-  },
-];
+import Login from "./pages/login.jsx";
+import CustomerSettings from "./pages/customer/customer-settings.jsx";
+import CustomerReviews from "./pages/customer/customer-reviews.jsx";
+import BusinessSettings from "./pages/business/business-settings.jsx";
+import BusinessDashboard from "./pages/business/business-dashboard.jsx";
 
 function Stars({ rating = 5, size = "normal" }) {
   const safeRating = Math.max(0, Math.min(5, Number(rating) || 0));
@@ -98,7 +34,27 @@ export default function App() {
   const [owner, setOwner] = useState(() => {
     try { return JSON.parse(localStorage.getItem("ratewise-owner")) || null; } catch { return null; }
   });
+  const [customer, setCustomer] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("ratewise-customer")) || null; } catch { return null; }
+  });
   const [accountOpen, setAccountOpen] = useState(false);
+  const [customerSettingsPage, setCustomerSettingsPage] = useState(false);
+  const [customerReviewsPage, setCustomerReviewsPage] = useState(false);
+  const [customerReviews, setCustomerReviews] = useState([]);
+  const [customerReviewsLoading, setCustomerReviewsLoading] = useState(false);
+  const [customerReviewsError, setCustomerReviewsError] = useState("");
+  const [businessSettingsPage, setBusinessSettingsPage] = useState(false);
+  const [businessDashboardPage, setBusinessDashboardPage] = useState(() =>
+    localStorage.getItem("ratewise-account-type") === "business" &&
+    Boolean(localStorage.getItem("ratewise-token")),
+  );
+  const [ownedBusinesses, setOwnedBusinesses] = useState([]);
+  const [ownedBusinessesLoading, setOwnedBusinessesLoading] = useState(false);
+  const [businessMutationBusy, setBusinessMutationBusy] = useState(false);
+  const [businessError, setBusinessError] = useState("");
+  const [businesses, setBusinesses] = useState([]);
+  const [businessesLoading, setBusinessesLoading] = useState(true);
+  const [businessesError, setBusinessesError] = useState("");
   const [accountMode, setAccountMode] = useState("login");
   const [accountError, setAccountError] = useState("");
   const [accountBusy, setAccountBusy] = useState(false);
@@ -108,16 +64,9 @@ export default function App() {
   const [ownerPassword, setOwnerPassword] = useState("");
   const [businessLocked, setBusinessLocked] = useState(false);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All categories");
 
-  const [reviews, setReviews] = useState(() => {
-    try {
-      const saved = localStorage.getItem("ratewise-reviews") || localStorage.getItem("reviewhub-reviews");
-      return saved ? JSON.parse(saved) : initialReviews;
-    } catch {
-      return initialReviews;
-    }
-  });
+  const [reviews, setReviews] = useState([]);
+  const [databaseReviews, setDatabaseReviews] = useState([]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [activeBusiness, setActiveBusiness] = useState(null);
@@ -125,50 +74,315 @@ export default function App() {
   const [selectedBusiness, setSelectedBusiness] = useState("");
   const [experience, setExperience] = useState("Physical Store");
   const [rating, setRating] = useState(5);
-  const [reviewName, setReviewName] = useState("");
   const [reviewText, setReviewText] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [reviewSubmitError, setReviewSubmitError] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("ratewise-token");
     if (!token) return;
-    fetch("/api/business-owners/me", { headers: { Authorization: `Bearer ${token}` } })
+    const savedAccountType = localStorage.getItem("ratewise-account-type") || "business";
+    const endpoint = savedAccountType === "customer"
+      ? "/api/customers/me"
+      : "/api/business-owners/me";
+    fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } })
       .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((data) => setOwner(data.owner))
+      .then(async (data) => {
+        if (savedAccountType === "customer") {
+          setCustomer(data.customer);
+          setOwner(null);
+          setOwnedBusinesses([]);
+          setBusinessDashboardPage(false);
+        } else {
+          setOwner(data.owner);
+          setCustomer(null);
+          setBusinessDashboardPage(true);
+          await loadOwnedBusinesses(token);
+        }
+      })
       .catch(() => {
         localStorage.removeItem("ratewise-token");
+        localStorage.removeItem("ratewise-account-type");
         localStorage.removeItem("ratewise-owner");
+        localStorage.removeItem("ratewise-customer");
         setOwner(null);
+        setCustomer(null);
+        setOwnedBusinesses([]);
+        setBusinessDashboardPage(false);
       });
   }, []);
 
-  function openAccount(mode = owner ? "profile" : "login") {
-    setAccountMode(mode);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/customer-reviews")
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((data) => {
+        if (cancelled || !Array.isArray(data.reviews)) return;
+        setDatabaseReviews(data.reviews);
+        setReviews(data.reviews);
+      })
+      .catch(() => {})
+      .finally(() => { cancelled = true; });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadBusinesses() {
+      setBusinessesLoading(true);
+      setBusinessesError("");
+      try {
+        const response = await fetch("/api/businesses");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load businesses.");
+        if (!cancelled) setBusinesses(data.businesses || []);
+      } catch (error) {
+        if (!cancelled) setBusinessesError(error.message || "Unable to load businesses.");
+      } finally {
+        if (!cancelled) setBusinessesLoading(false);
+      }
+    }
+    loadBusinesses();
+    return () => { cancelled = true; };
+  }, []);
+
+  async function loadOwnedBusinesses(token = localStorage.getItem("ratewise-token")) {
+    setOwnedBusinessesLoading(true);
+    setBusinessError("");
+    try {
+      const response = await fetch("/api/businesses/mine", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to load your businesses.");
+      const businessList = data.businesses || [];
+      setOwnedBusinesses(businessList);
+      return businessList;
+    } catch (error) {
+      setBusinessError(error.message || "Unable to load your businesses.");
+      return [];
+    } finally {
+      setOwnedBusinessesLoading(false);
+    }
+  }
+
+  function openAccount(mode) {
+    const requestedMode = typeof mode === "string" ? mode : undefined;
+    const nextMode = requestedMode ?? (customer ? "customer-settings" : owner ? "business-settings" : "login");
+    if (nextMode === "customer-settings" && customer) {
+      setAccountError("");
+      setAccountOpen(false);
+      setBusinessSettingsPage(false);
+      setBusinessDashboardPage(false);
+      setCustomerSettingsPage(true);
+      return;
+    }
+    if (nextMode === "business-settings" && owner) {
+      setAccountError("");
+      setAccountOpen(false);
+      setCustomerSettingsPage(false);
+      setBusinessDashboardPage(false);
+      setBusinessSettingsPage(true);
+      return;
+    }
+    setCustomerSettingsPage(false);
+    setBusinessSettingsPage(false);
+    setBusinessDashboardPage(false);
+    setAccountMode(nextMode);
     setAccountError("");
     setAccountOpen(true);
+  }
+
+  async function saveCustomerSettings(updatedCustomer) {
+    setAccountBusy(true);
+    setAccountError("");
+    try {
+      const response = await fetch("/api/customers/me", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("ratewise-token")}`,
+        },
+        body: JSON.stringify({ name: updatedCustomer.name, email: updatedCustomer.email }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to save your settings.");
+      setCustomer(data.customer);
+      localStorage.setItem("ratewise-customer", JSON.stringify(data.customer));
+      setAccountMode("profile");
+      return true;
+    } catch (error) {
+      setAccountError(error.message || "Unable to save your settings right now.");
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
+  }
+
+  async function saveBusinessSettings(updatedOwner) {
+    setAccountBusy(true);
+    setAccountError("");
+    try {
+      const response = await fetch("/api/business-owners/me", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("ratewise-token")}`,
+        },
+        body: JSON.stringify(updatedOwner),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to save your business settings.");
+      setOwner(data.owner);
+      localStorage.setItem("ratewise-owner", JSON.stringify(data.owner));
+      setBusinessDashboardPage(true);
+      await loadOwnedBusinesses();
+      return true;
+    } catch (error) {
+      setAccountError(error.message || "Unable to save your business settings right now.");
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
+  }
+
+  async function addOwnedBusiness(name) {
+    setBusinessMutationBusy(true);
+    setBusinessError("");
+    try {
+      const response = await fetch("/api/businesses", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("ratewise-token")}`,
+        },
+        body: JSON.stringify({ name }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to add this business.");
+      setOwnedBusinesses(data.businesses || []);
+      setBusinesses((current) => {
+        const byId = new Map(current.map((business) => [business.id, business]));
+        (data.businesses || []).forEach((business) => byId.set(business.id, business));
+        return Array.from(byId.values());
+      });
+      return true;
+    } catch (error) {
+      setBusinessError(error.message || "Unable to add this business right now.");
+      return false;
+    } finally {
+      setBusinessMutationBusy(false);
+    }
+  }
+
+  async function changeCustomerPassword(passwords) {
+    setAccountBusy(true);
+    setAccountError("");
+    try {
+      const response = await fetch("/api/customers/me/password", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("ratewise-token")}`,
+        },
+        body: JSON.stringify(passwords),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to update your password.");
+      return true;
+    } catch (error) {
+      setAccountError(error.message || "Unable to update your password right now.");
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
+  }
+
+  async function saveCustomerPreferences(preferences) {
+    setAccountBusy(true);
+    setAccountError("");
+    try {
+      const response = await fetch("/api/customers/me/preferences", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("ratewise-token")}`,
+        },
+        body: JSON.stringify(preferences),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to save your review preferences.");
+      setCustomer(data.customer);
+      localStorage.setItem("ratewise-customer", JSON.stringify(data.customer));
+      return true;
+    } catch (error) {
+      setAccountError(error.message || "Unable to save your review preferences right now.");
+      return false;
+    } finally {
+      setAccountBusy(false);
+    }
   }
 
   async function submitAccount(event) {
     event.preventDefault();
     setAccountBusy(true);
     setAccountError("");
-    const registering = accountMode === "register";
+    const isBusinessSignup = accountMode === "register";
+    const isCustomerSignup = accountMode === "register-customer";
     try {
-      const response = await fetch(`/api/business-owners/${registering ? "register" : "login"}`, {
+      const endpoint = isBusinessSignup
+        ? "/api/business-owners/register"
+        : isCustomerSignup
+          ? "/api/customers/register"
+          : "/api/accounts/login";
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...(registering ? { ownerName, businessName: ownerBusiness } : {}),
+          ...(isBusinessSignup ? { ownerName, businessName: ownerBusiness } : {}),
+          ...(isCustomerSignup ? { name: ownerName } : {}),
           email: ownerEmail,
           password: ownerPassword,
         }),
       });
-      const data = await response.json();
+      const responseText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          "Ratewise returned a webpage instead of API data. Restart the client and server, then try again."
+        );
+      }
       if (!response.ok) throw new Error(data.message || "Unable to sign in.");
-      localStorage.setItem("ratewise-token", data.token);
-      localStorage.setItem("ratewise-owner", JSON.stringify(data.owner));
-      setOwner(data.owner);
-      setAccountMode("profile");
+      const isCustomerAccount = isCustomerSignup || data.accountType === "customer";
+      if (isCustomerAccount) {
+        localStorage.setItem("ratewise-token", data.token);
+        localStorage.setItem("ratewise-account-type", "customer");
+        localStorage.setItem("ratewise-customer", JSON.stringify(data.customer));
+        localStorage.removeItem("ratewise-owner");
+        setCustomer(data.customer);
+        setOwner(null);
+        setOwnedBusinesses([]);
+        setCustomerSettingsPage(false);
+        setBusinessSettingsPage(false);
+        setBusinessDashboardPage(false);
+        setAccountMode("profile");
+      } else {
+        localStorage.setItem("ratewise-token", data.token);
+        localStorage.setItem("ratewise-account-type", "business");
+        localStorage.setItem("ratewise-owner", JSON.stringify(data.owner));
+        localStorage.removeItem("ratewise-customer");
+        setOwner(data.owner);
+        setCustomer(null);
+        await loadOwnedBusinesses(data.token);
+        setCustomerSettingsPage(false);
+        setBusinessSettingsPage(false);
+        setBusinessDashboardPage(true);
+        setAccountOpen(false);
+        setAccountMode("profile");
+      }
       setOwnerPassword("");
     } catch (error) {
       setAccountError(error.message || "Could not reach Ratewise. Check that the server is running.");
@@ -177,35 +391,62 @@ export default function App() {
     }
   }
 
-  function logoutOwner() {
+  function logoutAccount() {
     localStorage.removeItem("ratewise-token");
+    localStorage.removeItem("ratewise-account-type");
     localStorage.removeItem("ratewise-owner");
+    localStorage.removeItem("ratewise-customer");
     setOwner(null);
+    setCustomer(null);
+    setOwnedBusinesses([]);
+    setCustomerSettingsPage(false);
+    setCustomerReviewsPage(false);
+    setBusinessSettingsPage(false);
+    setBusinessDashboardPage(false);
+  }
+
+  async function openCustomerReviews() {
+    setCustomerReviewsPage(true);
+    setCustomerSettingsPage(false);
+    setCustomerReviewsLoading(true);
+    setCustomerReviewsError("");
+    try {
+      const response = await fetch("/api/customer-reviews/mine", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("ratewise-token")}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to load your reviews.");
+      setCustomerReviews(data.reviews || []);
+    } catch (error) {
+      setCustomerReviewsError(error.message || "Unable to load your reviews.");
+    } finally {
+      setCustomerReviewsLoading(false);
+    }
+  }
+
+  function showCustomerHome() {
+    setCustomerReviewsPage(false);
+    setCustomerSettingsPage(false);
+    setBusinessSettingsPage(false);
   }
 
   const filteredBusinesses = businesses.filter((business) => {
-    const matchesSearch =
-      business.name.toLowerCase().includes(search.toLowerCase()) ||
-      business.category.toLowerCase().includes(search.toLowerCase()) ||
-      business.location.toLowerCase().includes(search.toLowerCase());
-
-    const matchesCategory =
-      category === "All categories" || business.category === category;
-
-    return matchesSearch && matchesCategory;
+    const query = search.trim().toLowerCase();
+    return !query || [business.name, business.ownerName]
+      .some((value) => String(value || "").toLowerCase().includes(query));
   });
 
   function openReviewForm(
   businessName = "",
-  reviewType = "Physical Store"
+  reviewType
 ) {
   setSelectedBusiness(businessName);
   setBusinessLocked(Boolean(businessName));
-  setExperience(reviewType);
+  setExperience(reviewType || "Physical Store");
   setRating(5);
-  setReviewName("");
   setReviewText("");
   setSubmitted(false);
+  setReviewSubmitError("");
   setActiveBusiness(null);
   setModalOpen(true);
 }
@@ -214,47 +455,48 @@ export default function App() {
     setActiveBusiness(business);
   }
 
-  function submitReview(event) {
-  event.preventDefault();
+  async function submitReview(event) {
+    event.preventDefault();
+    if (!selectedBusiness.trim() || !reviewText.trim()) return;
+    if (!customer) {
+      setReviewSubmitError("Log in to a customer account to save and submit a review.");
+      return;
+    }
 
-  if (!selectedBusiness.trim() || !reviewText.trim()) {
-    return;
+    setReviewSubmitting(true);
+    setReviewSubmitError("");
+    try {
+      const response = await fetch("/api/customer-reviews", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("ratewise-token")}`,
+        },
+        body: JSON.stringify({
+          businessName: selectedBusiness.trim(),
+          type: experience,
+          rating,
+          text: reviewText.trim(),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to save your review.");
+      const newReview = data.review;
+      const updatedReviews = [newReview, ...reviews];
+      setDatabaseReviews(updatedReviews);
+      setReviews(updatedReviews);
+      setCustomerReviews((current) => [newReview, ...current]);
+      setSubmitted(true);
+    } catch (error) {
+      setReviewSubmitError(error.message || "Unable to save your review right now.");
+    } finally {
+      setReviewSubmitting(false);
+    }
   }
-
-  const displayName = reviewName.trim() || "Anonymous";
-
-  const newReview = {
-    name: displayName,
-    business: selectedBusiness.trim(),
-    type: experience,
-    rating,
-    text: reviewText.trim(),
-    date: "Just now",
-    initials:
-      displayName === "Anonymous"
-        ? "AN"
-        : displayName.slice(0, 2).toUpperCase(),
-  };
-
-  const updatedReviews = [newReview, ...reviews];
-
-  setReviews(updatedReviews);
-
-  try {
-    localStorage.setItem(
-      "ratewise-reviews",
-      JSON.stringify(updatedReviews)
-    );
-  } catch {
-    // Review remains available during the current session.
-  }
-
-  setSubmitted(true);
-}
 
   const businessReviews = activeBusiness
     ? reviews.filter(
-        (review) => review.business === activeBusiness.name
+        (review) => String(review.business || "").trim().toLowerCase() === activeBusiness.name.trim().toLowerCase()
       )
     : [];
 
@@ -266,14 +508,71 @@ export default function App() {
             0
           ) / businessReviews.length
         ).toFixed(1)
-      : activeBusiness?.rating;
+      : "—";
 
   return (
     <div className="app-shell">
       {/* NAVIGATION */}
-      <Nav owner={owner} onAccountOpen={openAccount} onLogout={logoutOwner} />
+      <Nav
+        owner={owner}
+        customer={customer}
+        onAccountOpen={openAccount}
+        onLogout={logoutAccount}
+        onReviewsOpen={openCustomerReviews}
+        onNavigateHome={showCustomerHome}
+      />
 
       <main>
+        {customerSettingsPage && customer ? (
+          <div className="customer-settings-page">
+            <CustomerSettings
+              customer={customer}
+              error={accountError}
+              busy={accountBusy}
+              onSave={saveCustomerSettings}
+              onChangePassword={changeCustomerPassword}
+              onSavePreferences={saveCustomerPreferences}
+              onClearError={() => setAccountError("")}
+              onCancel={() => {
+                setAccountError("");
+                setCustomerSettingsPage(false);
+              }}
+            />
+          </div>
+        ) : customerReviewsPage && customer ? (
+          <CustomerReviews
+            customer={customer}
+            reviews={customerReviews}
+            loading={customerReviewsLoading}
+            error={customerReviewsError}
+            onBack={showCustomerHome}
+          />
+        ) : businessSettingsPage && owner ? (
+          <div className="business-settings-page">
+            <BusinessSettings
+              owner={owner}
+              error={accountError}
+              busy={accountBusy}
+              onSave={saveBusinessSettings}
+              onCancel={() => {
+                setAccountError("");
+                setBusinessSettingsPage(false);
+                setBusinessDashboardPage(true);
+              }}
+            />
+          </div>
+        ) : businessDashboardPage && owner ? (
+          <BusinessDashboard
+            owner={owner}
+            businesses={ownedBusinesses}
+            reviews={databaseReviews}
+            businessesLoading={ownedBusinessesLoading}
+            businessesBusy={businessMutationBusy}
+            businessesError={businessError}
+            onAddBusiness={addOwnedBusiness}
+          />
+        ) : (
+          <>
         {/* HERO */}
         <section className="hero" id="home">
           <div className="hero-content">
@@ -324,38 +623,33 @@ export default function App() {
             <div className="hero-circle circle-two" />
 
             <div className="hero-review-card">
-              <div className="hero-card-top">
-                <span className="card-label">CUSTOMER EXPERIENCE</span>
-                <span className="verified-label">✓ Shared feedback</span>
-              </div>
-
-              <div className="hero-rating">
-                <strong>4.8</strong>
-                <div>
-                  <Stars rating={5} />
-                  <small>Customer rating</small>
-                </div>
-              </div>
-
-              <div className="hero-card-divider" />
-
-              <div className="hero-reviewer">
-                <div className="reviewer-avatar">MS</div>
-                <div>
-                  <strong>Maria Santos</strong>
-                  <small>Customer review</small>
-                </div>
-              </div>
-
-              <p className="hero-quote">
-                "Great service and a welcoming environment. I had a
-                wonderful experience and would definitely come back!"
-              </p>
-
-              <div className="hero-card-bottom">
-                <span>▣ Physical store</span>
-                <span>Sample review</span>
-              </div>
+              {reviews.length ? (
+                <>
+                  <div className="hero-card-top">
+                    <span className="card-label">CUSTOMER EXPERIENCE</span>
+                    <span className="verified-label">✓ Saved review</span>
+                  </div>
+                  <div className="hero-rating">
+                    <strong>{Number(reviews[0].rating).toFixed(1)}</strong>
+                    <div><Stars rating={reviews[0].rating} /><small>Customer rating</small></div>
+                  </div>
+                  <div className="hero-card-divider" />
+                  <div className="hero-reviewer">
+                    <div className="reviewer-avatar">{reviews[0].initials}</div>
+                    <div><strong>{reviews[0].name}</strong><small>{reviews[0].business}</small></div>
+                  </div>
+                  <p className="hero-quote">{reviews[0].text}</p>
+                  <div className="hero-card-bottom"><span>▣ {reviews[0].type}</span><span>From Ratewise</span></div>
+                </>
+              ) : (
+                <>
+                  <div className="hero-card-top"><span className="card-label">CUSTOMER EXPERIENCE</span></div>
+                  <div className="hero-rating"><strong>—</strong><div><Stars rating={0} /><small>No saved reviews yet</small></div></div>
+                  <div className="hero-card-divider" />
+                  <div className="hero-reviewer"><div className="reviewer-avatar">★</div><div><strong>Customer feedback</strong><small>Reviews will appear here</small></div></div>
+                  <p className="hero-quote">Be the first customer to share feedback saved in Ratewise.</p>
+                </>
+              )}
             </div>
 
             <div className="floating-card floating-top">
@@ -571,58 +865,63 @@ export default function App() {
               <span>⌕</span>
               <input
                 type="text"
-                placeholder="Search business name or location..."
+                placeholder="Search business name or owner..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
-
-            <select
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              <option>All categories</option>
-              <option>Cafe</option>
-              <option>Healthcare</option>
-              <option>Retail</option>
-              <option>Restaurant</option>
-            </select>
           </div>
 
           <div className="business-grid">
-            {filteredBusinesses.length > 0 ? (
+            {businessesLoading ? (
+              <div className="empty-state"><strong>Loading businesses…</strong></div>
+            ) : businessesError ? (
+              <div className="empty-state"><strong>Could not load businesses</strong><p>{businessesError}</p></div>
+            ) : filteredBusinesses.length > 0 ? (
               filteredBusinesses.map((business) => (
+                (() => {
+                  const initials = String(business.name || "B").slice(0, 2).toUpperCase();
+                  const businessReviews = reviews.filter((review) => String(review.business || "").trim().toLowerCase() === String(business.name || "").trim().toLowerCase());
+                  const average = businessReviews.length
+                    ? (businessReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / businessReviews.length).toFixed(1)
+                    : "—";
+                  const businessCard = {
+                    ...business,
+                    category: "Business",
+                    location: business.ownerName ? `Owned by ${business.ownerName}` : "Ratewise business",
+                    initials,
+                    color: "business-default",
+                  };
+                  return (
                 <article
                   className="business-card clickable-business-card"
-                  key={business.name}
-                  onClick={() => openBusinessDetails(business)}
+                  key={business.id || business._id || business.name}
+                  onClick={() => openBusinessDetails(businessCard)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      openBusinessDetails(business);
+                      openBusinessDetails(businessCard);
                     }
                   }}
                 >
-                  <div className={`business-art ${business.color}`}>
-                    <span className="business-tag">{business.category}</span>
+                  <div className="business-art business-default">
+                    <span className="business-tag">Business</span>
                     <span className="business-initials">
-                      {business.initials}
+                      {initials}
                     </span>
                     <div className="art-shape" />
                   </div>
 
                   <div className="business-content">
-                    <span className="business-location">
-                      {business.location}
-                    </span>
+                    <span className="business-location">{businessCard.location}</span>
                     <h3>{business.name}</h3>
 
                     <div className="business-rating">
-                      <Stars rating={5} size="small" />
-                      <strong>{business.rating}</strong>
-                      <span>({business.reviews} reviews)</span>
+                      <Stars rating={Math.round(Number(average) || 0)} size="small" />
+                      <strong>{average}</strong>
+                      <span>({businessReviews.length} {businessReviews.length === 1 ? "review" : "reviews"})</span>
                     </div>
 
                     <div className="business-bottom">
@@ -638,20 +937,17 @@ export default function App() {
                     </div>
                   </div>
                 </article>
+                  );
+                })()
               ))
             ) : (
               <div className="empty-state">
                 <span>⌕</span>
-                <strong>No businesses found</strong>
-                <p>Try another business name or category.</p>
+                <strong>{businesses.length ? "No businesses found" : "No businesses have been added yet"}</strong>
+                <p>{businesses.length ? "Try another business name or owner." : "Businesses added by owners will appear here."}</p>
               </div>
             )}
           </div>
-
-          <p className="demo-note">
-            Note: The businesses displayed are sample entries for this
-            website prototype.
-          </p>
         </section>
 
         {/* HOW IT WORKS */}
@@ -811,33 +1107,33 @@ export default function App() {
 
                 <div className="dashboard-rating">
                   <div>
-                    <strong>4.8</strong>
-                    <Stars rating={5} />
-                    <small>Sample average rating</small>
+                    <strong>{reviews.length ? (reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length).toFixed(1) : "—"}</strong>
+                    <Stars rating={reviews.length ? Math.round(reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length) : 0} />
+                    <small>{reviews.length ? "Average from saved reviews" : "No saved reviews yet"}</small>
                   </div>
-                  <span className="dashboard-badge">Positive feedback</span>
+                  {reviews.length > 0 && <span className="dashboard-badge">Customer feedback</span>}
                 </div>
 
                 <div className="dashboard-divider" />
 
                 <div className="dashboard-stat">
                   <span>Customer reviews</span>
-                  <strong>128</strong>
+                  <strong>{reviews.length}</strong>
                 </div>
 
                 <div className="dashboard-stat">
                   <span>Physical store reviews</span>
-                  <strong>76</strong>
+                  <strong>{reviews.filter((review) => review.type === "Physical Store").length}</strong>
                 </div>
 
                 <div className="dashboard-stat">
                   <span>Website reviews</span>
-                  <strong>52</strong>
+                  <strong>{reviews.filter((review) => review.type === "Website").length}</strong>
                 </div>
 
                 <div className="dashboard-footer">
-                  <span>Ratewise preview</span>
-                  <span>Sample data</span>
+                  <span>Ratewise feedback</span>
+                  <span>Saved reviews</span>
                 </div>
               </div>
             </div>
@@ -871,6 +1167,8 @@ export default function App() {
             </button>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       {/* FOOTER */}
@@ -974,18 +1272,6 @@ export default function App() {
                   </div>
 
                   <label className="field-label">
-                    Your name
-                  </label>
-
-                  <input
-                    className="form-control"
-                    type="text"
-                    placeholder="Enter your name (Optional)"
-                    value={reviewName}
-                    onChange={(event) => setReviewName(event.target.value)}
-                  />
-
-                  <label className="field-label">
                     Tell us about your experience
                   </label>
 
@@ -998,15 +1284,19 @@ export default function App() {
                   />
 
                   <p className="privacy-note">
-                    Your review will be displayed in the customer feedback
-                    section of this prototype.
+                    {customer
+                      ? "Your review will be saved to your customer account and the Ratewise reviews collection."
+                      : "Log in with a customer account before submitting so your review can be saved."}
                   </p>
+
+                  {reviewSubmitError && <p className="account-error" role="alert">{reviewSubmitError}</p>}
 
                   <button
                     type="submit"
                     className="submit-review"
+                    disabled={reviewSubmitting}
                   >
-                    Submit review <span>→</span>
+                    {reviewSubmitting ? "Saving…" : "Submit review →"}
                   </button>
                 </form>
               </>
@@ -1050,7 +1340,7 @@ export default function App() {
               ✕
             </button>
 
-            <div className={`business-details-banner ${activeBusiness.color}`}>
+            <div className={`business-details-banner ${activeBusiness.color || "business-default"}`}>
               <span className="business-tag">
                 {activeBusiness.category}
               </span>
@@ -1139,40 +1429,94 @@ export default function App() {
         }}>
           <section className="review-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
             <button className="modal-close" onClick={() => setAccountOpen(false)} aria-label="Close account dialog">✕</button>
-            {accountMode === "profile" && owner ? (
+            {accountMode === "profile" && (owner || customer) ? (
               <>
-                <div className="modal-kicker">BUSINESS OWNER ACCOUNT</div>
-                <h2 id="account-title">Welcome, {owner.ownerName}</h2>
-                <p className="modal-intro">Your Ratewise account is set up for <strong>{owner.businessName}</strong>.</p>
+                <div className="modal-kicker">{owner ? "BUSINESS OWNER ACCOUNT" : "CUSTOMER ACCOUNT"}</div>
+                <h2 id="account-title">Welcome, {owner ? owner.ownerName : customer.name}</h2>
+                <p className="modal-intro">
+                  {owner ? <>Your Ratewise account is set up for <strong>{owner.businessName}</strong>.</> : "You’re signed in to your Ratewise customer account."}
+                </p>
                 <div className="owner-account-details">
-                  <span>Business</span><strong>{owner.businessName}</strong>
-                  <span>Account email</span><strong>{owner.email}</strong>
+                  {owner && <><span>Business</span><strong>{owner.businessName}</strong></>}
+                  <span>Account email</span><strong>{owner ? owner.email : customer.email}</strong>
                 </div>
                 <button className="submit-review" onClick={() => setAccountOpen(false)}>Done</button>
               </>
+            ) : accountMode === "login" ? (
+              <Login
+                email={ownerEmail}
+                onEmailChange={setOwnerEmail}
+                password={ownerPassword}
+                onPasswordChange={setOwnerPassword}
+                error={accountError}
+                busy={accountBusy}
+                onSubmit={submitAccount}
+                onCreateAccount={() => {
+                  setAccountMode("signup-choice");
+                  setAccountError("");
+                }}
+              />
+            ) : accountMode === "signup-choice" ? (
+              <div className="signup-choice-page">
+                <div className="modal-kicker">JOIN RATEWISE</div>
+                <h2 id="account-title">Choose your account</h2>
+                <p className="modal-intro">How would you like to use Ratewise?</p>
+                <div className="signup-choice-list">
+                  <button
+                    type="button"
+                    className="signup-choice-card"
+                    onClick={() => {
+                      setAccountMode("register-customer");
+                      setAccountError("");
+                    }}
+                  >
+                    <span className="signup-choice-icon">★</span>
+                    <span><strong>Customer account</strong><small>Discover businesses and share reviews.</small></span>
+                    <span className="signup-choice-arrow">→</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="signup-choice-card"
+                    onClick={() => {
+                      setAccountMode("register");
+                      setAccountError("");
+                    }}
+                  >
+                    <span className="signup-choice-icon">▣</span>
+                    <span><strong>Business account</strong><small>Represent your business on Ratewise.</small></span>
+                    <span className="signup-choice-arrow">→</span>
+                  </button>
+                </div>
+                <button className="account-switch" onClick={() => setAccountMode("login")}>
+                  Already have an account? Log in
+                </button>
+              </div>
             ) : (
               <>
-                <div className="modal-kicker">FOR BUSINESS OWNERS</div>
-                <h2 id="account-title">{accountMode === "register" ? "Create your account" : "Log in to Ratewise"}</h2>
-                <p className="modal-intro">{accountMode === "register" ? "Set up an account to represent your business on Ratewise." : "Manage your business owner account."}</p>
+                <div className="modal-kicker">{accountMode === "register-customer" ? "FOR CUSTOMERS" : "FOR BUSINESS OWNERS"}</div>
+                <h2 id="account-title">Create your {accountMode === "register-customer" ? "customer" : "business"} account</h2>
+                <p className="modal-intro">{accountMode === "register-customer" ? "Create an account to discover businesses and share reviews." : "Set up an account to represent your business on Ratewise."}</p>
                 <form onSubmit={submitAccount}>
+                  <label className="field-label" htmlFor="owner-name">Your name</label>
+                  <input id="owner-name" className="form-control" autoComplete="name" value={ownerName} onChange={(event) => setOwnerName(event.target.value)} required />
                   {accountMode === "register" && <>
-                    <label className="field-label" htmlFor="owner-name">Your name</label>
-                    <input id="owner-name" className="form-control" autoComplete="name" value={ownerName} onChange={(event) => setOwnerName(event.target.value)} required />
                     <label className="field-label" htmlFor="owner-business">Business name</label>
                     <input id="owner-business" className="form-control" autoComplete="organization" value={ownerBusiness} onChange={(event) => setOwnerBusiness(event.target.value)} required />
                   </>}
                   <label className="field-label" htmlFor="owner-email">Email</label>
                   <input id="owner-email" className="form-control" type="email" autoComplete="email" value={ownerEmail} onChange={(event) => setOwnerEmail(event.target.value)} required />
                   <label className="field-label" htmlFor="owner-password">Password</label>
-                  <input id="owner-password" className="form-control" type="password" autoComplete={accountMode === "register" ? "new-password" : "current-password"} minLength={accountMode === "register" ? 8 : undefined} value={ownerPassword} onChange={(event) => setOwnerPassword(event.target.value)} required />
+                  <input id="owner-password" className="form-control" type="password" autoComplete="new-password" minLength={8} value={ownerPassword} onChange={(event) => setOwnerPassword(event.target.value)} required />
                   {accountError && <p className="account-error" role="alert">{accountError}</p>}
                   <button type="submit" className="submit-review" disabled={accountBusy}>
-                    {accountBusy ? "Please wait…" : accountMode === "register" ? "Create business account" : "Log in"}
+                    {accountBusy ? "Please wait…" : accountMode === "register-customer" ? "Create customer account" : "Create business account"}
                   </button>
                 </form>
-                <button className="account-switch" onClick={() => { setAccountMode(accountMode === "register" ? "login" : "register"); setAccountError(""); }}>
-                  {accountMode === "register" ? "Already have an account? Log in" : "New to Ratewise? Create a business account"}
+                <button className="account-switch" onClick={() => {
+                  setAccountMode("login");
+                  setAccountError("");
+                }}>
+                  <>{accountMode === "register-customer" ? "Already have a customer account?" : "Already have a business account?"} Log in</>
                 </button>
               </>
             )}

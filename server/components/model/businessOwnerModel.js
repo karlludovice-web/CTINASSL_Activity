@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { businessConnection } = require("../config/dbConnect");
 
 const BusinessOwnerSchema = new mongoose.Schema(
   {
@@ -12,4 +13,4 @@ const BusinessOwnerSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("BusinessOwner", BusinessOwnerSchema);
+module.exports = businessConnection.model("BusinessOwner", BusinessOwnerSchema);

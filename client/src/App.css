@@ -928,6 +928,10 @@ a {
   background: linear-gradient(120deg, #F3E8DC, #E6D1BD);
 }
 
+.business-art.business-default {
+  background: linear-gradient(120deg, #EDE6E1, #D8C2B5);
+}
+
 .business-initials {
   position: relative;
   z-index: 1;
@@ -2728,6 +2732,10 @@ textarea {
   background: #E7EBEE;
 }
 
+.business-details-banner.business-default {
+  background: linear-gradient(120deg, #EDE6E1, #D8C2B5);
+}
+
 .business-details-category {
   position: absolute;
   top: 18px;
@@ -2936,6 +2944,67 @@ textarea {
 .owner-account-details strong {
   color: #292929;
   overflow-wrap: anywhere;
+}
+
+.signup-choice-list {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+
+.signup-choice-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #e5d6ce;
+  border-radius: 9px;
+  background: #fff;
+  color: #292929;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.signup-choice-card:hover,
+.signup-choice-card:focus-visible {
+  border-color: #b58f7b;
+  background: #fbf7f5;
+  transform: translateY(-1px);
+}
+
+.signup-choice-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: #f8f2ef;
+  color: #9f7966;
+  font-size: 18px;
+}
+
+.signup-choice-card strong,
+.signup-choice-card small {
+  display: block;
+}
+
+.signup-choice-card strong {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.signup-choice-card small {
+  color: #78818a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.signup-choice-arrow {
+  color: #9f7966;
+  font-size: 20px;
 }
 
 /* MOBILE */

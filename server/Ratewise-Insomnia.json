@@ -71,6 +71,42 @@
       }
     },
     {
+      "_id": "req_ratewise_customer_register",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Register customer",
+      "method": "POST",
+      "url": "http://localhost:5001/api/customers/register",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"{{ _.owner_name }}\",\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_ratewise_customer_login",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Log in customer",
+      "method": "POST",
+      "url": "http://localhost:5001/api/customers/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_ratewise_customer_profile",
+      "_type": "request",
+      "parentId": "wrk_ratewise_api",
+      "name": "Get current customer",
+      "method": "GET",
+      "url": "http://localhost:5001/api/customers/me",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.token }}" }],
+      "body": {}
+    },
+    {
       "_id": "req_ratewise_profile",
       "_type": "request",
       "parentId": "wrk_ratewise_api",
